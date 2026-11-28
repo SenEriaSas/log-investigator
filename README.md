@@ -25,7 +25,7 @@ A small SOC-style Python tool that reads the supplied firewall and authenticatio
 ## Requirements
 
 - Python 3.8 or newer
-- No third-party packages. Only the Python standard library is used (`re`, `csv`, `json`, `ipaddress`, `datetime`, `argparse`, `collections`, `os`, `sys`), so `requirements.txt` is intentionally empty and `pip install` is not needed.
+- No third-party packages. Only the Python standard library is used, so `requirements.txt` is intentionally empty and `pip install` is not needed.
 
 ## Repository structure
 
@@ -54,7 +54,7 @@ log-investigator/
 Clone the repository and run the script from the project folder:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/SenEriaSas/log-investigator.git
 cd log-investigator
 python log_investigator.py
 ```
