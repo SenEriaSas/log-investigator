@@ -1,0 +1,10 @@
+ip,score,level,internal,in_suspicious_list,evidence
+203.0.113.77,115,HIGH,False,True,"possible compromise: 17 failed logins for 'admin' then SUCCESS on vpn01 at 2026-10-12 14:51:00 | brute force: 17 failed logins against admin | repeated blocked traffic: 23 blocked connections to port(s) 22/SSH, 80/HTTP, 443/HTTPS, 993/IMAPS, 3389/RDP | seen in both logs (23 blocked, 17 failed logins) | listed in suspicious_ips.txt"
+203.0.113.55,65,HIGH,False,True,"brute force: 20 failed logins against admin | repeated blocked traffic: 78 blocked connections to port(s) 22/SSH | seen in both logs (78 blocked, 20 failed logins) | listed in suspicious_ips.txt"
+198.51.100.23,60,HIGH,False,True,"password spraying: 46 failed logins across 4 accounts (admin, administrator, root, svc_backup) | caused 5 account lockout(s) | seen in both logs (1 blocked, 46 failed logins) | listed in suspicious_ips.txt"
+203.0.113.90,30,MEDIUM,False,True,"repeated blocked traffic: 20 blocked connections to port(s) 21/FTP, 22/SSH, 23/Telnet, 25/SMTP, 53/DNS, 80/HTTP, 110/POP3, 135/MS-RPC, 139/NetBIOS, 143/IMAP, 443/HTTPS, 445/SMB, 993/IMAPS, 995/POP3S, 1433/MSSQL, 3306/MySQL, 3389/RDP, 5432/PostgreSQL, 5900/VNC, 8080/HTTP-Alt | listed in suspicious_ips.txt"
+198.51.100.77,30,MEDIUM,False,True,"repeated blocked traffic: 22 blocked connections to port(s) 53/DNS, 80/HTTP, 443/HTTPS, 8080/HTTP-Alt | listed in suspicious_ips.txt"
+198.51.100.18,30,MEDIUM,False,True,listed in suspicious_ips.txt | success from listed IP: successful login as 'svc_backup' on files01 via ssh_key at 2026-10-12 08:12:20
+192.0.2.37,10,LOW,False,False,"seen in both logs (1 blocked, 1 failed logins)"
+192.0.2.81,10,LOW,False,False,"seen in both logs (1 blocked, 1 failed logins)"
+198.51.100.42,10,LOW,False,False,"seen in both logs (1 blocked, 1 failed logins)"

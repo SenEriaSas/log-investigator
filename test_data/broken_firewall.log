@@ -1,0 +1,25 @@
+2026-10-12 08:00:00 BLOCKED src=203.0.113.55 dst=10.0.0.12 proto=TCP port=22 bytes=0
+2026-10-12 08:03:57 ALLOWED src=192.168.1.11 dst=10.0.0.8 proto=TCP port=3389 bytes=3974
+2026-10-12 08:04:00 BLOCKED src=203.0.113.55 dst=10.0.0.12 proto=TCP port=22 bytes=0
+2026-10-12 08:04:04 ALLOWED src=10.0.0.24 dst=10.0.0.23 proto=TCP port=443 bytes=524
+2026-10-12 08:07:00 BLOCKED src=203.0.113.55 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-12 08:10:00 BLOCKED src=203.0.113.55 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-12 08:13:00 BLOCKED src=203.0.113.55 dst=10.0.0.12 proto=TCP port=22 bytes=0
+2026-10-12 08:16:00 BLOCKED src=203.0.113.55 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-12 08:16:29 ALLOWED src=192.168.1.30 dst=10.0.0.15 proto=TCP port=80 bytes=8837
+2026-10-12 08:17:09 ALLOWED src=198.51.100.15 dst=10.0.0.25 proto=TCP port=53 bytes=3385
+2026-10-12 08:19:00 BLOCKED src=203.0.113.55 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-12 08:21:00 BLOCKED src=203.0.113.55 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-12 08:21:47 ALLOWED src=10.0.0.12 dst=10.0.0.29 proto=TCP port=587 bytes=7771
+2026-10-12 08:25:00 BLOCKED src=203.0.113.55 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-12 08:28:00 BLOCKED src=203.0.113.55 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-12 08:32:00 BLOCKED src=203.0.113.55 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-12 08:33:00 BLOCKED src=203.0.113.55 dst=10.0.0.12 proto=TCP port=22 bytes=0
+2026-10-12 08:36:17 ALLOWED src=192.168.1.12 dst=10.0.0.27 proto=UDP port=53 bytes=5358
+2026-10-12 08:38:00 BLOCKED src=203.0.113.55 dst=10.0.0.12 proto=TCP port=22 bytes=0
+2026-10-12 08:41:00 BLOCKED src=203.0.113.55 dst=10.0.0.20 proto=TCP port=22 bytes=0
+this line is completely broken
+2026-10-20 10:00:00 BLOCKED src=999.1.1.1 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-20 10:01:00 DROPPED src=203.0.113.9 dst=10.0.0.8 proto=TCP port=22 bytes=0
+2026-10-20 10:02:00 BLOCKED src=203.0.113.9 dst=10.0.0.8 proto=TCP port=70000 bytes=0
+2026-10-20 BADTIME BLOCKED src=203.0.113.9 dst=10.0.0.8 proto=TCP port=22 bytes=0

@@ -1,0 +1,124 @@
+======================================================================
+SECURITY LOG INVESTIGATION SUMMARY
+======================================================================
+Generated: 2026-11-28 04:07:10
+Firewall log: data/firewall.log
+Auth log:     data/authentication.log
+
+[1] DATA QUALITY
+    Malformed firewall lines skipped: 7
+    Malformed auth lines skipped:     5
+
+[2] FIREWALL SUMMARY
+    Valid events:      892
+    ALLOWED:           522
+    BLOCKED:           370 (41.5%)
+    Unique source IPs: 202
+    Internal sources:  365 allowed / 163 blocked
+    External sources:  157 allowed / 207 blocked
+    Most blocked source: 203.0.113.55 (78 events)
+  Top blocked source IPs:
+    203.0.113.55                    78
+    203.0.113.77                    23
+    198.51.100.77                   22
+    203.0.113.90                    20
+    192.168.1.34                     5
+  Most targeted ports (blocked traffic):
+    22 (SSH)                        80
+    443 (HTTPS)                     39
+    8080 (HTTP-Alt)                 35
+    80 (HTTP)                       32
+    53 (DNS)                        31
+  Most common destination ports (all traffic):
+    443 (HTTPS)                    104
+    8080 (HTTP-Alt)                100
+    80 (HTTP)                       93
+    993 (IMAPS)                     90
+    123 (NTP)                       87
+
+[3] AUTHENTICATION SUMMARY
+    Valid events:    514
+    LOGIN_SUCCESS:   313
+    LOGIN_FAILED:    163
+    ACCOUNT_LOCKED:  5
+    LOGOUT:          33
+    Most failed-login source: 198.51.100.23 (46 failures)
+    Most targeted account:    admin (52 failures)
+  Top failed-login source IPs:
+    198.51.100.23                   46
+    203.0.113.55                    20
+    203.0.113.77                    17
+    192.168.1.20                     4
+    192.168.1.30                     3
+  Most targeted usernames:
+    admin                           52
+    svc_backup                      28
+    root                            15
+    bob                             14
+    carol                           14
+
+[4] RANKED FINDINGS
+  #1 [HIGH] Possible account compromise
+      Source:   203.0.113.77
+      Evidence: 17 failed logins for 'admin' then SUCCESS on vpn01 at 2026-10-12 14:51:00
+      Analyst note: A password-guessing run ended in a successful login. Treat the account as compromised: reset credentials, review the session and check activity on the host.
+
+  #2 [MEDIUM] Multi-port probing (possible port scan)
+      Source:   203.0.113.77
+      Evidence: 23 blocked connections to port(s) 22/SSH, 80/HTTP, 443/HTTPS, 993/IMAPS, 3389/RDP
+      Analyst note: The firewall stopped this traffic, but repeated attempts show reconnaissance; consider blocking the source upstream.
+
+  #3 [MEDIUM] Brute-force login attempts
+      Source:   203.0.113.55
+      Evidence: 20 failed logins against admin
+      Analyst note: Repeated failures from one source against the same account(s) indicate password guessing.
+
+  #4 [MEDIUM] Targeted probing of port 22 (SSH)
+      Source:   203.0.113.55
+      Evidence: 78 blocked connections to port(s) 22/SSH
+      Analyst note: The firewall stopped this traffic, but repeated attempts show reconnaissance; consider blocking the source upstream.
+
+  #5 [MEDIUM] Password spraying / multi-account attack
+      Source:   198.51.100.23
+      Evidence: 46 failed logins across 4 accounts (admin, administrator, root, svc_backup)
+      Analyst note: One source trying many accounts, including privileged and service accounts, suggests automated credential attacks.
+
+  #6 [MEDIUM] Repeated account lockouts
+      Source:   198.51.100.23
+      Evidence: account 'admin' locked 5 time(s)
+      Analyst note: Lockouts show the protection is working, but repeated lockouts of the same account mean the attack is ongoing and can also deny access to the real user.
+
+  #7 [MEDIUM] Multi-port probing (possible port scan)
+      Source:   203.0.113.90
+      Evidence: 20 blocked connections to port(s) 21/FTP, 22/SSH, 23/Telnet, 25/SMTP, 53/DNS, 80/HTTP, 110/POP3, 135/MS-RPC, 139/NetBIOS, 143/IMAP, 443/HTTPS, 445/SMB, 993/IMAPS, 995/POP3S, 1433/MSSQL, 3306/MySQL, 3389/RDP, 5432/PostgreSQL, 5900/VNC, 8080/HTTP-Alt
+      Analyst note: The firewall stopped this traffic, but repeated attempts show reconnaissance; consider blocking the source upstream.
+
+  #8 [MEDIUM] Multi-port probing (possible port scan)
+      Source:   198.51.100.77
+      Evidence: 22 blocked connections to port(s) 53/DNS, 80/HTTP, 443/HTTPS, 8080/HTTP-Alt
+      Analyst note: The firewall stopped this traffic, but repeated attempts show reconnaissance; consider blocking the source upstream.
+
+  #9 [MEDIUM] Successful login from a suspicious IP
+      Source:   198.51.100.18
+      Evidence: successful login as 'svc_backup' on files01 via ssh_key at 2026-10-12 08:12:20
+      Analyst note: No failures preceded it, so it may be legitimate, but the source is on the watch list. Verify with the account owner.
+
+[5] IP RISK TABLE (score -> level)
+    IP                 Score  Level  Listed  Type
+    203.0.113.77         115  HIGH   yes     external
+    203.0.113.55          65  HIGH   yes     external
+    198.51.100.23         60  HIGH   yes     external
+    203.0.113.90          30  MEDIUM yes     external
+    198.51.100.77         30  MEDIUM yes     external
+    198.51.100.18         30  MEDIUM yes     external
+    192.0.2.37            10  LOW    no      external
+    192.0.2.81            10  LOW    no      external
+    198.51.100.42         10  LOW    no      external
+
+[6] THRESHOLDS USED
+    brute_force_failures: 10
+    spray_distinct_users: 3
+    spray_min_failures: 10
+    blocked_connections: 15
+    fail_before_success: 5
+======================================================================

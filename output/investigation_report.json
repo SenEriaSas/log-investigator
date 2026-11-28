@@ -1,0 +1,383 @@
+{
+  "generated": "2026-11-28 04:07:10",
+  "inputs": {
+    "firewall": "data/firewall.log",
+    "auth": "data/authentication.log",
+    "suspicious": "data/suspicious_ips.txt"
+  },
+  "thresholds": {
+    "brute_force_failures": 10,
+    "spray_distinct_users": 3,
+    "spray_min_failures": 10,
+    "blocked_connections": 15,
+    "fail_before_success": 5
+  },
+  "malformed_counts": {
+    "firewall": 7,
+    "auth": 5
+  },
+  "malformed_lines": [
+    {
+      "log": "firewall",
+      "line": 308,
+      "reason": "line does not match firewall log format (missing fields?)",
+      "content": "2026-10-13 09:44:11 BLOCKED src= dst=10.0.0.8 proto=TCP port=22"
+    },
+    {
+      "log": "firewall",
+      "line": 487,
+      "reason": "empty dst",
+      "content": "2026-10-14 11:00:00 ALLOWED src=192.168.1.24 dst= proto=TCP port=443 bytes=500"
+    },
+    {
+      "log": "firewall",
+      "line": 623,
+      "reason": "unknown action 'UNKNOWN'",
+      "content": "2026-10-15 12:00:00 UNKNOWN src=192.168.1.14 dst=10.0.0.9 proto=TCP port=9999 bytes=123"
+    },
+    {
+      "log": "firewall",
+      "line": 633,
+      "reason": "'not_an_ip' does not appear to be an IPv4 or IPv6 address",
+      "content": "2026-10-15 13:22:11 BLOCKED src=not_an_ip dst=10.0.0.9 proto=TCP port=22 bytes=0"
+    },
+    {
+      "log": "firewall",
+      "line": 754,
+      "reason": "invalid port 'notaport'",
+      "content": "2026-10-16 08:00:00 ALLOWED src=192.168.1.12 dst=10.0.0.8 proto=TCP port=notaport bytes=250"
+    },
+    {
+      "log": "firewall",
+      "line": 898,
+      "reason": "line does not match firewall log format (missing fields?)",
+      "content": "MALFORMED LINE - missing timestamp and fields"
+    },
+    {
+      "log": "firewall",
+      "line": 899,
+      "reason": "invalid timestamp '2026-10-14 BADTIME'",
+      "content": "2026-10-14 BADTIME BLOCKED src=203.0.113.41 dst=10.0.0.9 proto=TCP port=80 bytes=0"
+    },
+    {
+      "log": "auth",
+      "line": 249,
+      "reason": "empty field 'user'",
+      "content": "2026-10-14 09:00:00 LOGIN_FAILED user= src=198.51.100.88 host=web01 method=password"
+    },
+    {
+      "log": "auth",
+      "line": 424,
+      "reason": "'not_an_ip' does not appear to be an IPv4 or IPv6 address",
+      "content": "2026-10-16 10:00:00 LOGIN_FAILED user=admin src=not_an_ip host=vpn01 method=password"
+    },
+    {
+      "log": "auth",
+      "line": 432,
+      "reason": "unknown event 'UNKNOWN'",
+      "content": "2026-10-16 11:30:00 UNKNOWN user=bob src=192.168.1.22 host=app01 method=password"
+    },
+    {
+      "log": "auth",
+      "line": 518,
+      "reason": "line does not match authentication log format (missing fields?)",
+      "content": "MALFORMED AUTH LINE"
+    },
+    {
+      "log": "auth",
+      "line": 519,
+      "reason": "invalid timestamp '2026-10-15 BADTIME'",
+      "content": "2026-10-15 BADTIME LOGIN_SUCCESS user=alice src=192.168.1.20 host=web01 method=sso"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "HIGH",
+      "title": "Possible account compromise",
+      "ip": "203.0.113.77",
+      "evidence": "17 failed logins for 'admin' then SUCCESS on vpn01 at 2026-10-12 14:51:00",
+      "explanation": "A password-guessing run ended in a successful login. Treat the account as compromised: reset credentials, review the session and check activity on the host.",
+      "rank": 1
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Multi-port probing (possible port scan)",
+      "ip": "203.0.113.77",
+      "evidence": "23 blocked connections to port(s) 22/SSH, 80/HTTP, 443/HTTPS, 993/IMAPS, 3389/RDP",
+      "explanation": "The firewall stopped this traffic, but repeated attempts show reconnaissance; consider blocking the source upstream.",
+      "rank": 2
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Brute-force login attempts",
+      "ip": "203.0.113.55",
+      "evidence": "20 failed logins against admin",
+      "explanation": "Repeated failures from one source against the same account(s) indicate password guessing.",
+      "rank": 3
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Targeted probing of port 22 (SSH)",
+      "ip": "203.0.113.55",
+      "evidence": "78 blocked connections to port(s) 22/SSH",
+      "explanation": "The firewall stopped this traffic, but repeated attempts show reconnaissance; consider blocking the source upstream.",
+      "rank": 4
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Password spraying / multi-account attack",
+      "ip": "198.51.100.23",
+      "evidence": "46 failed logins across 4 accounts (admin, administrator, root, svc_backup)",
+      "explanation": "One source trying many accounts, including privileged and service accounts, suggests automated credential attacks.",
+      "rank": 5
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Repeated account lockouts",
+      "ip": "198.51.100.23",
+      "evidence": "account 'admin' locked 5 time(s)",
+      "explanation": "Lockouts show the protection is working, but repeated lockouts of the same account mean the attack is ongoing and can also deny access to the real user.",
+      "rank": 6
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Multi-port probing (possible port scan)",
+      "ip": "203.0.113.90",
+      "evidence": "20 blocked connections to port(s) 21/FTP, 22/SSH, 23/Telnet, 25/SMTP, 53/DNS, 80/HTTP, 110/POP3, 135/MS-RPC, 139/NetBIOS, 143/IMAP, 443/HTTPS, 445/SMB, 993/IMAPS, 995/POP3S, 1433/MSSQL, 3306/MySQL, 3389/RDP, 5432/PostgreSQL, 5900/VNC, 8080/HTTP-Alt",
+      "explanation": "The firewall stopped this traffic, but repeated attempts show reconnaissance; consider blocking the source upstream.",
+      "rank": 7
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Multi-port probing (possible port scan)",
+      "ip": "198.51.100.77",
+      "evidence": "22 blocked connections to port(s) 53/DNS, 80/HTTP, 443/HTTPS, 8080/HTTP-Alt",
+      "explanation": "The firewall stopped this traffic, but repeated attempts show reconnaissance; consider blocking the source upstream.",
+      "rank": 8
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Successful login from a suspicious IP",
+      "ip": "198.51.100.18",
+      "evidence": "successful login as 'svc_backup' on files01 via ssh_key at 2026-10-12 08:12:20",
+      "explanation": "No failures preceded it, so it may be legitimate, but the source is on the watch list. Verify with the account owner.",
+      "rank": 9
+    }
+  ],
+  "ip_risks": [
+    {
+      "ip": "203.0.113.77",
+      "score": 115,
+      "level": "HIGH",
+      "internal": false,
+      "in_suspicious_list": true,
+      "evidence": [
+        "possible compromise: 17 failed logins for 'admin' then SUCCESS on vpn01 at 2026-10-12 14:51:00",
+        "brute force: 17 failed logins against admin",
+        "repeated blocked traffic: 23 blocked connections to port(s) 22/SSH, 80/HTTP, 443/HTTPS, 993/IMAPS, 3389/RDP",
+        "seen in both logs (23 blocked, 17 failed logins)",
+        "listed in suspicious_ips.txt"
+      ]
+    },
+    {
+      "ip": "203.0.113.55",
+      "score": 65,
+      "level": "HIGH",
+      "internal": false,
+      "in_suspicious_list": true,
+      "evidence": [
+        "brute force: 20 failed logins against admin",
+        "repeated blocked traffic: 78 blocked connections to port(s) 22/SSH",
+        "seen in both logs (78 blocked, 20 failed logins)",
+        "listed in suspicious_ips.txt"
+      ]
+    },
+    {
+      "ip": "198.51.100.23",
+      "score": 60,
+      "level": "HIGH",
+      "internal": false,
+      "in_suspicious_list": true,
+      "evidence": [
+        "password spraying: 46 failed logins across 4 accounts (admin, administrator, root, svc_backup)",
+        "caused 5 account lockout(s)",
+        "seen in both logs (1 blocked, 46 failed logins)",
+        "listed in suspicious_ips.txt"
+      ]
+    },
+    {
+      "ip": "203.0.113.90",
+      "score": 30,
+      "level": "MEDIUM",
+      "internal": false,
+      "in_suspicious_list": true,
+      "evidence": [
+        "repeated blocked traffic: 20 blocked connections to port(s) 21/FTP, 22/SSH, 23/Telnet, 25/SMTP, 53/DNS, 80/HTTP, 110/POP3, 135/MS-RPC, 139/NetBIOS, 143/IMAP, 443/HTTPS, 445/SMB, 993/IMAPS, 995/POP3S, 1433/MSSQL, 3306/MySQL, 3389/RDP, 5432/PostgreSQL, 5900/VNC, 8080/HTTP-Alt",
+        "listed in suspicious_ips.txt"
+      ]
+    },
+    {
+      "ip": "198.51.100.77",
+      "score": 30,
+      "level": "MEDIUM",
+      "internal": false,
+      "in_suspicious_list": true,
+      "evidence": [
+        "repeated blocked traffic: 22 blocked connections to port(s) 53/DNS, 80/HTTP, 443/HTTPS, 8080/HTTP-Alt",
+        "listed in suspicious_ips.txt"
+      ]
+    },
+    {
+      "ip": "198.51.100.18",
+      "score": 30,
+      "level": "MEDIUM",
+      "internal": false,
+      "in_suspicious_list": true,
+      "evidence": [
+        "listed in suspicious_ips.txt",
+        "success from listed IP: successful login as 'svc_backup' on files01 via ssh_key at 2026-10-12 08:12:20"
+      ]
+    },
+    {
+      "ip": "192.0.2.37",
+      "score": 10,
+      "level": "LOW",
+      "internal": false,
+      "in_suspicious_list": false,
+      "evidence": [
+        "seen in both logs (1 blocked, 1 failed logins)"
+      ]
+    },
+    {
+      "ip": "192.0.2.81",
+      "score": 10,
+      "level": "LOW",
+      "internal": false,
+      "in_suspicious_list": false,
+      "evidence": [
+        "seen in both logs (1 blocked, 1 failed logins)"
+      ]
+    },
+    {
+      "ip": "198.51.100.42",
+      "score": 10,
+      "level": "LOW",
+      "internal": false,
+      "in_suspicious_list": false,
+      "evidence": [
+        "seen in both logs (1 blocked, 1 failed logins)"
+      ]
+    }
+  ],
+  "firewall_summary": {
+    "valid_events": 892,
+    "allowed": 522,
+    "blocked": 370,
+    "unique_source_ips": 202,
+    "by_origin": {
+      "internal": {
+        "ALLOWED": 365,
+        "BLOCKED": 163
+      },
+      "external": {
+        "ALLOWED": 157,
+        "BLOCKED": 207
+      }
+    },
+    "top_blocked_sources": [
+      {
+        "ip": "203.0.113.55",
+        "count": 78
+      },
+      {
+        "ip": "203.0.113.77",
+        "count": 23
+      },
+      {
+        "ip": "198.51.100.77",
+        "count": 22
+      },
+      {
+        "ip": "203.0.113.90",
+        "count": 20
+      },
+      {
+        "ip": "192.168.1.34",
+        "count": 5
+      }
+    ],
+    "top_blocked_ports": [
+      {
+        "port": 22,
+        "count": 80
+      },
+      {
+        "port": 443,
+        "count": 39
+      },
+      {
+        "port": 8080,
+        "count": 35
+      },
+      {
+        "port": 80,
+        "count": 32
+      },
+      {
+        "port": 53,
+        "count": 31
+      }
+    ]
+  },
+  "auth_summary": {
+    "valid_events": 514,
+    "login_success": 313,
+    "login_failed": 163,
+    "account_locked": 5,
+    "logout": 33,
+    "top_failed_sources": [
+      {
+        "ip": "198.51.100.23",
+        "count": 46
+      },
+      {
+        "ip": "203.0.113.55",
+        "count": 20
+      },
+      {
+        "ip": "203.0.113.77",
+        "count": 17
+      },
+      {
+        "ip": "192.168.1.20",
+        "count": 4
+      },
+      {
+        "ip": "192.168.1.30",
+        "count": 3
+      }
+    ],
+    "top_failed_users": [
+      {
+        "user": "admin",
+        "count": 52
+      },
+      {
+        "user": "svc_backup",
+        "count": 28
+      },
+      {
+        "user": "root",
+        "count": 15
+      },
+      {
+        "user": "bob",
+        "count": 14
+      },
+      {
+        "user": "carol",
+        "count": 14
+      }
+    ]
+  }
+}
