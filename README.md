@@ -12,13 +12,13 @@ A small SOC-style Python tool that reads the supplied firewall and authenticatio
 3. **Summarises the firewall log**: valid events, ALLOWED/BLOCKED counts, unique source IPs, internal vs external traffic, top blocked source IPs and most targeted ports.
 4. **Summarises the authentication log**: LOGIN_SUCCESS / LOGIN_FAILED / ACCOUNT_LOCKED / LOGOUT counts, top failed-login source IPs and most targeted usernames.
 5. **Detects attack patterns**:
-   - possible account compromise (many failed logins followed by a successful one)
+   - possible account compromise
    - brute-force login attempts
-   - password spraying (one source trying many accounts)
+   - password spraying
    - repeated account lockouts
    - targeted port probing and multi-port scanning
    - successful logins from IPs on the suspicious list
-   - the same IP appearing in both logs (cross-log correlation)
+   - the same IP appearing in both logs
 6. **Scores risk per IP** (HIGH / MEDIUM / LOW) and **ranks the findings**, each with evidence and an analyst note.
 7. **Saves the results** to TXT, JSON and CSV, and prints a readable summary to the console.
 
