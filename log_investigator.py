@@ -28,8 +28,8 @@ from datetime import datetime
 # Configuration
 THRESHOLDS = {
     "brute_force_failures": 10,     # failed logins from one IP -> brute force
-    "spray_distinct_users": 3,      # one IP failing against >= N users ...
-    "spray_min_failures": 10,       # ... with at least N failures -> spraying
+    "spray_distinct_users": 3,      # one IP failing against >= N users
+    "spray_min_failures": 10,       # with at least N failures -> spraying
     "blocked_connections": 15,      # blocked firewall events from one IP -> scanning
     "fail_before_success": 5,       # consecutive failures then success -> compromise
 }

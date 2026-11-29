@@ -12,27 +12,27 @@ A small SOC-style Python tool that reads the supplied firewall and authenticatio
 3. **Summarises the firewall log**: valid events, ALLOWED/BLOCKED counts, unique source IPs, internal vs external traffic, top blocked source IPs and most targeted ports.
 4. **Summarises the authentication log**: LOGIN_SUCCESS / LOGIN_FAILED / ACCOUNT_LOCKED / LOGOUT counts, top failed-login source IPs and most targeted usernames.
 5. **Detects attack patterns**:
-   - possible account compromise (many failed logins followed by a successful one)
+   - possible account compromise
    - brute-force login attempts
-   - password spraying (one source trying many accounts)
+   - password spraying
    - repeated account lockouts
    - targeted port probing and multi-port scanning
    - successful logins from IPs on the suspicious list
-   - the same IP appearing in both logs (cross-log correlation)
+   - the same IP appearing in both logs
 6. **Scores risk per IP** (HIGH / MEDIUM / LOW) and **ranks the findings**, each with evidence and an analyst note.
 7. **Saves the results** to TXT, JSON and CSV, and prints a readable summary to the console.
 
 ## Requirements
 
 - Python 3.8 or newer
-- No third-party packages. Only the Python standard library is used (`re`, `csv`, `json`, `ipaddress`, `datetime`, `argparse`, `collections`, `os`, `sys`), so `requirements.txt` is intentionally empty and `pip install` is not needed.
+- No third-party packages. Only the Python standard library is used , so `requirements.txt` is empty and `pip install` is not needed.
 
 ## Repository structure
 
 ```
 log-investigator/
 ├── log_investigator.py        # main program
-├── data/                      # supplied project dataset (synthetic)
+├── data/                      # supplied project dataset
 │   ├── firewall.log
 │   ├── authentication.log
 │   ├── suspicious_ips.txt
@@ -54,7 +54,7 @@ log-investigator/
 Clone the repository and run the script from the project folder:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/SenEriaSas/log-investigator
 cd log-investigator
 python log_investigator.py
 ```
@@ -108,7 +108,7 @@ A line is treated as malformed if it does not match the expected layout, or if i
 
 | File | Contents |
 |---|---|
-| `investigation_report.txt` | Full human-readable summary (same as the console output) |
+| `investigation_report.txt` | Full readable summary |
 | `investigation_report.json` | Structured results, including every malformed line with its line number and reason |
 | `findings.csv` | Ranked findings: severity, title, source IP, evidence, analyst note |
 | `ip_risk.csv` | Risk score, level and evidence for each flagged IP |
@@ -121,7 +121,7 @@ Thresholds are set in the `THRESHOLDS` dictionary at the top of `log_investigato
 |---|---|---|
 | `brute_force_failures` | 10 | failed logins from one IP that count as brute force |
 | `spray_distinct_users` | 3 | different accounts targeted by one IP… |
-| `spray_min_failures` | 10 | …with at least this many failures, which counts as password spraying |
+| `spray_min_failures` | 10 | with at least this many failures, which counts as password spraying |
 | `blocked_connections` | 15 | blocked firewall events from one IP that count as probing/scanning |
 | `fail_before_success` | 5 | consecutive failures followed by a success that count as a possible compromise |
 
@@ -131,8 +131,8 @@ Each piece of evidence adds points to an IP's score (`RISK_POINTS`): a score of 
 
 - The results show **possible** attacks, not proof. A high failure count can also come from a misconfigured service or a user who forgot their password.
 - The thresholds were tuned for this dataset and may need adjusting for real traffic volumes.
-- Timestamps are analysed in file order (after sorting). There is no sliding time window, so a slow attack spread over many days is counted in the same way as a fast one.
-- IP addresses in the dataset come from documentation ranges (RFC 5737), so they are treated as data only. No addresses are contacted or looked up.
+- Timestamps are analysed in file order. There is no sliding time window, so a slow attack spread over many days is counted in the same way as a fast one.
+- IP addresses in the dataset come from documentation ranges, so they are treated as data only. No addresses are contacted or looked up.
 
 ## Data and safety
 
